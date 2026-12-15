@@ -58,7 +58,10 @@ def render_member_card(member, rank_number, ranks):
         target = next_rank[2]
         base = ranks[rank_number-1][2]
         pct = max(0, min(1, (current-base)/max(1,target-base)))
-        d.text((70,495), f"NEXT: {next_rank[1]}", font=font(22, True), fill=(0,205,240))
+        next_label = f"NEXT: {next_rank[1]}"
+        if next_rank[0] >= 5:
+            next_label += " · APPROVAL REQUIRED"
+        d.text((70,495), next_label, font=font(20, True), fill=(0,205,240))
         d.rounded_rectangle((340,505,1030,532), radius=14, fill=(35,45,62))
         d.rounded_rectangle((340,505,340+int(690*pct),532), radius=14, fill=(0,190,240))
         d.text((1045,500), f"{int(pct*100)}%", font=font(20, True), fill=(230,240,255))

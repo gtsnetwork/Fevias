@@ -167,7 +167,8 @@ async def help_cmd(message: Message):
         "/givexp — Transfer 5% of your current XP\n"
         "/report — Privately report a member\n\n"
         "<b>Group moderation</b> (Telegram admins only): /mute, /unmute, /ban, /unban.\n"
-        "<b>Administration</b>: /adminhelp",
+        "<b>Administration</b>: /adminhelp\\n"
+        f"Support: {SUPPORT}",
         parse_mode="HTML"
     )
 
@@ -295,6 +296,9 @@ async def give_xp(message: Message, command: CommandObject):
 @dp.message(Command("report"))
 async def report(message: Message, command: CommandObject):
     await ensure_member(message.from_user)
+    if message.chat.type != ChatType.PRIVATE:
+        await message.answer("For privacy, send /report @username REASON in a private chat with Fevias.")
+        return
     target = await target_from_message(message, command.args or "")
     if not target:
         await message.answer("Reply to a member or use /report @username followed by the reason.")
@@ -350,6 +354,35 @@ async def admin_xp(message: Message, command: CommandObject):
         await message.answer("Member not found or adjustment rejected.")
         return
     await message.answer("XP adjustment saved and audited.")
+
+
+@dp.message(Command("rewardxp"))
+async def reward_xp(message: Message, command: CommandObject):
+    if not await admin_guard(message):
+        return
+    p = (command.args or "").split(maxsplit=2)
+    rewards = {
+        "helpful": 15,
+        "helping": 20,
+        "referral": 50,
+        "event": 25,
+        "exceptional": 100,
+    }
+    if len(p) < 2 or not p[0].isdigit():
+        await message.answer("Usage: /rewardxp ID TYPE REASON\\nTypes: helpful, helping, referral, event, exceptional, verified")
+        return
+    target_id, kind = int(p[0]), p[1].lower()
+    reason = safe_reason(p[2] if len(p) > 2 else f"Verified {kind} contribution")
+    if kind == "verified":
+        ok = db.verify_contribution(message.from_user.id, target_id, reason)
+        amount = 50
+    elif kind in rewards:
+        amount = rewards[kind]
+        ok = db.adjust_xp(message.from_user.id, target_id, amount, f"{kind}: {reason}")
+    else:
+        await message.answer("Unknown reward type.")
+        return
+    await message.answer(f"Reward recorded: +{amount} XP." if ok else "Member not found; no XP was changed.")
 
 
 @dp.message(Command("adjustrep"))

@@ -71,7 +71,8 @@ class Database:
         with self.connect() as c:
             c.execute("""INSERT INTO members(user_id,username,full_name,joined_at,last_activity)
                 VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET
-                username=excluded.username, full_name=excluded.full_name""",
+                username=excluded.username, full_name=excluded.full_name,
+                last_activity=excluded.last_activity""",
                 (user_id, username, full_name or "Member", now, now))
             return dict(c.execute("SELECT * FROM members WHERE user_id=?", (user_id,)).fetchone())
 

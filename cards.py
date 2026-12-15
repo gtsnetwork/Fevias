@@ -1,4 +1,5 @@
 from io import BytesIO
+from datetime import datetime, timezone, timedelta
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -65,6 +66,15 @@ def render_member_card(member, rank_number, ranks):
         d.text((70,505), "TOP RANK · LEGEND", font=font(22, True), fill=(0,205,240))
     joined = (member.get("joined_at") or "")[:10]
     d.text((70,555), f"MEMBER SINCE  {joined}", font=font(17), fill=(145,155,180))
+    try:
+        last = datetime.fromisoformat(member.get("last_activity") or "")
+        active = datetime.now(timezone.utc) - last < timedelta(days=30)
+    except (ValueError, TypeError):
+        active = False
+    status = "ACTIVE" if active else "INACTIVE"
+    status_color = (0, 225, 135) if active else (220, 165, 70)
+    d.ellipse((650,552,666,568), fill=status_color)
+    d.text((680,550), f"STATUS  {status}", font=font(17, True), fill=status_color)
     d.text((925,555), "GTS NETWORK", font=font(20, True), fill=(130,145,170))
     out = BytesIO()
     im.save(out, format="PNG", optimize=True)

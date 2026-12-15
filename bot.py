@@ -322,6 +322,7 @@ async def adminhelp(message: Message):
     await message.answer(
         "<b>Fevias admin commands</b>\n"
         "/awardxp ID AMOUNT REASON\n/adjustxp ID AMOUNT REASON (positive or negative)\n"
+        "/rewardxp ID TYPE REASON (helpful/helping/referral/event/exceptional/verified)\n"
         "/adjustrep ID AMOUNT REASON\n/verifycontrib ID REASON\n"
         "/reviewrank ID RANK (records a review request)\n/approverank ID RANK\n"
         "/setrank ID RANK (R5-R6 admin; R7 owner only)\n"

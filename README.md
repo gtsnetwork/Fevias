@@ -51,7 +51,7 @@ R7 Legend: 20,000 XP, 200 reputation, 15 verified contributions, owner approval
 /daily awards +10 current and lifetime XP once per UTC day. Verified contribution awards +50 current and lifetime XP. Admin XP adjustments are audited. Transfers change current XP only; lifetime XP remains unchanged for both users.
 
 ## Custom emoji pack
-The supplied NewsEmoji pack URL does not expose a reliable list of custom_emoji_id values through the bot setup. Fevias therefore uses normal text and Unicode fallbacks and does not fabricate Telegram entity IDs. Custom emoji entities can be added later once verified IDs and bot eligibility are confirmed.
+The supplied NewsEmoji pack URL alone does not provide verified custom_emoji_id values to this code, so Fevias uses plain-text/Unicode fallbacks and does not invent IDs. Telegram Bot API currently permits custom-emoji entities when the bot has purchased additional usernames on Fragment, or in messages sent directly by the bot when the bot owner has Telegram Premium. The owner eligibility and exact sticker IDs must be confirmed before enabling these entities. See https://core.telegram.org/bots/api#messageentity and https://core.telegram.org/bots/api-changelog.
 
 ## Notes
 - Inactivity decay is intentionally not enabled in this initial version. No automatic XP decay is applied.

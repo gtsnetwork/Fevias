@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 
 
@@ -10,13 +11,17 @@ class Database:
         if folder:
             os.makedirs(folder, exist_ok=True)
 
+    @contextmanager
     def connect(self):
         con = sqlite3.connect(self.path, timeout=30, isolation_level=None)
         con.row_factory = sqlite3.Row
         con.execute("PRAGMA foreign_keys=ON")
         con.execute("PRAGMA journal_mode=WAL")
         con.execute("PRAGMA busy_timeout=30000")
-        return con
+        try:
+            yield con
+        finally:
+            con.close()
 
     async def init(self):
         with self.connect() as c:
@@ -123,8 +128,8 @@ class Database:
                     last = datetime.fromisoformat(recent["created_at"])
                     if now - last < timedelta(hours=24):
                         c.rollback(); return {"ok":False,"error":"cooldown"}
-                c.execute("UPDATE members SET current_xp=current_xp-?,last_activity=? WHERE user_id=? AND current_xp>=?", (amount,now.isoformat(),giver_id,amount))
-                if c.total_changes < 1:
+                updated = c.execute("UPDATE members SET current_xp=current_xp-?,last_activity=? WHERE user_id=? AND current_xp>=?", (amount,now.isoformat(),giver_id,amount))
+                if updated.rowcount != 1:
                     c.rollback(); return {"ok":False,"error":"low_balance"}
                 c.execute("UPDATE members SET current_xp=current_xp+?,last_activity=? WHERE user_id=?", (amount,now.isoformat(),receiver_id))
                 c.execute("INSERT INTO xp_transfers(giver_id,receiver_id,amount,created_at) VALUES(?,?,?,?)", (giver_id,receiver_id,amount,now.isoformat()))

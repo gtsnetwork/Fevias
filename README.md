@@ -36,7 +36,7 @@ Member: /start, /help, /profile, /rank, /rankinfo, /rewards, /top, /daily, /rep,
 
 Telegram group admins and configured owner: /mute, /unmute, /ban, /unban.
 
-Administration: /adminhelp, /awardxp, /adjustxp, /adjustrep, /verifycontrib, /reviewrank, /approverank, /setrank, /reports, /resolve, /history, /transferhistory.
+Administration: /adminhelp, /awardxp, /adjustxp, /rewardxp, /adjustrep, /verifycontrib, /reviewrank, /approverank, /setrank, /reports, /resolve, /history, /transferhistory.
 
 ## Rank requirements
 R1 Recruit: 0 XP

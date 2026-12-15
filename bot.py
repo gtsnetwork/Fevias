@@ -167,7 +167,7 @@ async def help_cmd(message: Message):
         "/givexp — Transfer 5% of your current XP\n"
         "/report — Privately report a member\n\n"
         "<b>Group moderation</b> (Telegram admins only): /mute, /unmute, /ban, /unban.\n"
-        "<b>Administration</b>: /adminhelp\\n"
+        "<b>Administration</b>: /adminhelp\n"
         f"Support: {SUPPORT}",
         parse_mode="HTML"
     )
@@ -369,7 +369,7 @@ async def reward_xp(message: Message, command: CommandObject):
         "exceptional": 100,
     }
     if len(p) < 2 or not p[0].isdigit():
-        await message.answer("Usage: /rewardxp ID TYPE REASON\\nTypes: helpful, helping, referral, event, exceptional, verified")
+        await message.answer("Usage: /rewardxp ID TYPE REASON\nTypes: helpful, helping, referral, event, exceptional, verified")
         return
     target_id, kind = int(p[0]), p[1].lower()
     reason = safe_reason(p[2] if len(p) > 2 else f"Verified {kind} contribution")

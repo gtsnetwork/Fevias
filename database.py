@@ -109,6 +109,8 @@ class Database:
                 return False
 
     def transfer_xp(self, giver_id, receiver_id):
+        if giver_id == receiver_id:
+            return {"ok": False, "error": "self"}
         now = datetime.now(timezone.utc)
         with self.connect() as c:
             try:

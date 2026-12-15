@@ -50,12 +50,25 @@ def now_iso():
     return datetime.now(timezone.utc).isoformat()
 
 
-def rank_for_xp(xp):
-    selected = RANKS[0]
-    for item in RANKS:
-        if xp >= item[2]:
-            selected = item
-    return selected
+def rank_for_member(row):
+    # R2-R4 require XP plus reputation/contribution gates. R5-R7 also
+    # require an explicit approval recorded in approved_rank.
+    xp = int(row["current_xp"])
+    rep = int(row["reputation"])
+    contributions = int(row["verified_contributions"])
+    approved = int(row["approved_rank"])
+    eligible = 1
+    for item in RANKS[1:4]:
+        if xp >= item[2] and rep >= item[3] and contributions >= item[4]:
+            eligible = item[0]
+        else:
+            break
+    for item in RANKS[4:]:
+        if approved >= item[0] and xp >= item[2] and rep >= item[3] and contributions >= item[4]:
+            eligible = item[0]
+        else:
+            break
+    return RANKS[eligible - 1]
 
 
 def rank_line(rank):
@@ -118,9 +131,8 @@ async def send_card(message, user_id):
     if not row:
         await message.answer("This member has not registered yet. Ask them to send /start.")
         return
-    rank = rank_for_xp(row["current_xp"])
-    approved = row["approved_rank"]
-    effective_rank = max(rank[0], approved)
+    rank = rank_for_member(row)
+    effective_rank = rank[0]
     image = render_member_card(row, effective_rank, RANKS)
     await message.answer_photo(BufferedInputFile(image, filename="fevias-member-card.png"),
                                caption=f"<b>{row['full_name']}</b> · {rank_line(RANKS[effective_rank-1])}",
@@ -174,14 +186,22 @@ async def profile(message: Message):
 async def rank_cmd(message: Message):
     await ensure_member(message.from_user)
     row = db.profile(message.from_user.id)
-    rank = rank_for_xp(row["current_xp"])
-    effective = max(rank[0], row["approved_rank"])
+    rank = rank_for_member(row)
+    effective = rank[0]
     next_rank = RANKS[effective] if effective < 7 else None
     if next_rank:
         progress = max(0, row["current_xp"] - rank[2])
         needed = next_rank[2] - rank[2]
         pct = min(100, int(progress * 100 / max(1, needed)))
-        text = f"<b>{rank_line(RANKS[effective-1])}</b>\nCurrent XP: <b>{row['current_xp']:,}</b>\nNext: {rank_line(next_rank)}\nProgress: {pct}% ({row['current_xp']:,}/{next_rank[2]:,} XP)"
+        missing = []
+        if row["reputation"] < next_rank[3]:
+            missing.append(f"{next_rank[3]} reputation")
+        if row["verified_contributions"] < next_rank[4]:
+            missing.append(f"{next_rank[4]} verified contributions")
+        gate_note = ("\\nAlso required: " + ", ".join(missing)) if missing else ""
+        if next_rank[0] >= 5:
+            gate_note += "\\nPromotion also requires approval."
+        text = f"<b>{rank_line(rank)}</b>\\nCurrent XP: <b>{row['current_xp']:,}</b>\\nNext: {rank_line(next_rank)}\\nXP progress: {pct}% ({row['current_xp']:,}/{next_rank[2]:,} XP){gate_note}"
     else:
         text = f"<b>{rank_line(RANKS[6])}</b>\nCurrent XP: <b>{row['current_xp']:,}</b>\nMaximum rank reached; Legend status remains approval-based."
     await message.answer(text + f"\nReputation: {row['reputation']}", parse_mode="HTML")
@@ -217,7 +237,7 @@ async def top(message: Message):
         return
     lines = ["<b>GTS Network XP leaderboard</b>"]
     for i, row in enumerate(rows, 1):
-        r = rank_for_xp(row["current_xp"])
+        r = rank_for_member(row)
         lines.append(f"{i}. {row['full_name']} — {row['current_xp']:,} XP · R{r[0]}")
     await message.answer("\n".join(lines), parse_mode="HTML")
 

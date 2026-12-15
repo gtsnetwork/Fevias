@@ -42,7 +42,7 @@ RANK_BENEFITS = {
 }
 
 db = Database(DB_PATH)
-bot = Bot(TOKEN)
+bot = Bot(TOKEN or "123456:TEST_TOKEN")
 dp = Dispatcher()
 
 
